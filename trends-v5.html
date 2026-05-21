@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A14">
+<title>ЧАППИ · Тренды</title>
+<style>
+/* ============ DESIGN TOKENS ============ */
+:root {
+  --bg: #0A0A14;
+  --bg-elev: #14141F;
+  --bg-elev-2: #1A1A26;
+  --bg-nav: #0E0E18;
+  --border: #232334;
+  --border-soft: #1C1C2A;
+
+  --text: #FFFFFF;
+  --text-dim: #9CA3AF;
+  --text-mute: #6B7280;
+
+  --primary: #7C5CFF;
+  --primary-hover: #6B4FE6;
+  --primary-soft: rgba(124, 92, 255, 0.12);
+  --primary-soft-2: rgba(124, 92, 255, 0.18);
+  --primary-glow: rgba(124, 92, 255, 0.35);
+  --lilac: #A78BFA;
+
+  --warn: #F59E0B;
+  --warn-bg: rgba(245, 158, 11, 0.10);
+  --warn-border: rgba(245, 158, 11, 0.35);
+
+  --success: #10B981;
+  --hot: #FF6B3D;
+
+  --safe-top: env(safe-area-inset-top, 0);
+  --safe-bottom: env(safe-area-inset-bottom, 0);
+  --nav-height: 76px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px; line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body {
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; justify-content: center;
+  background: radial-gradient(1200px 600px at 50% -200px, rgba(124,92,255,0.10), transparent 60%), var(--bg);
+}
+.app { width: 100%; max-width: 430px; min-height: 100vh; min-height: 100dvh; position: relative; }
+
+/* ============ SCREEN SYSTEM ============ */
+.screen { display: none; flex-direction: column; animation: fadeIn .25s ease; }
+.screen.active { display: flex; }
+.screen.with-nav { min-height: 100vh; min-height: 100dvh; padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 12px); }
+.screen-fit.active {
+  height: 100vh; height: 100dvh;
+  overflow: hidden;
+}
+.screen-fit > * { flex-shrink: 0; }
+.screen-fit .flex-fill { flex: 1; min-height: 0; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ============ COMMON BUTTONS / ICONS ============ */
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--bg-elev); border: 1px solid var(--border-soft);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text); cursor: pointer; flex-shrink: 0;
+  font-family: inherit;
+  transition: transform .12s ease, background .15s ease;
+}
+.icon-btn:active { transform: scale(0.94); background: var(--bg-elev-2); }
+.icon-btn svg { width: 18px; height: 18px; }
+
+.gem {
+  display: inline-block; vertical-align: -2px;
+}
+
+.btn {
+  width: 100%; border: none; border-radius: 14px;
+  padding: 15px 20px; font-size: 15px; font-weight: 600;
+  cursor: pointer; font-family: inherit;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform .12s ease, background .15s ease;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--primary); color: white; box-shadow: 0 6px 18px var(--primary-glow); }
+.btn-primary:active { background: var(--primary-hover); }
+.btn-ghost { background: var(--bg-elev); color: var(--text); border: 1px solid var(--border-soft); }
+.btn svg { width: 16px; height: 16px; }
+
+/* Bottom CTA dock for screen-fit (last flex child, static) */
+.cta-dock {
+  padding: 8px 16px calc(10px + var(--safe-bottom));
+}
+.cta-dock .btn { padding: 14px 18px; }
+.cta-dock .stack { display: flex; flex-direction: column; gap: 8px; }
+.cta-dock .row { display: flex; gap: 8px; }
+
+/* ============ FEED (SCREEN 1) ============ */
+.feed-header {
+  padding: calc(8px + var(--safe-top)) 16px 8px;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  position: sticky; top: 0; z-index: 10;
+  background: linear-gradient(180deg, var(--bg) 75%, rgba(10,10,20,0.92) 100%);
+  backdrop-filter: blur(20px);
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: linear-gradient(135deg, #8B6BFF, #5A3FE0);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px var(--primary-glow); flex-shrink: 0;
+}
+.brand-mark svg { width: 18px; height: 18px; color: white; }
+.brand-text h1 { font-size: 17px; font-weight: 700; margin: 0; letter-spacing: -0.02em; line-height: 1; }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.balance-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--bg-elev); border: 1px solid var(--border-soft);
+  border-radius: 100px; padding: 6px 10px 6px 8px;
+  font-weight: 600; font-size: 13px; cursor: pointer; line-height: 1;
+}
+.balance-pill .gem { width: 14px; height: 14px; }
+.balance-pill .plus {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--primary); margin-left: 3px;
+  font-size: 12px; line-height: 1; color: white;
+}
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><defs><radialGradient id='g' cx='50%25' cy='40%25'><stop offset='0%25' stop-color='%237c5cff'/><stop offset='100%25' stop-color='%231a1a2e'/></radialGradient></defs><rect width='80' height='80' fill='url(%23g)'/><circle cx='40' cy='34' r='12' fill='%23000' opacity='0.7'/><ellipse cx='40' cy='68' rx='22' ry='14' fill='%23000' opacity='0.7'/></svg>");
+  background-size: cover; border: 1.5px solid var(--border); cursor: pointer; flex-shrink: 0;
+}
+
+.filter-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 16px 10px;
+  position: sticky; top: calc(50px + var(--safe-top)); z-index: 9;
+  background: linear-gradient(180deg, var(--bg) 60%, rgba(10,10,20,0.88) 100%);
+  backdrop-filter: blur(20px);
+}
+.search-toggle {
+  width: 36px; height: 36px; border-radius: 100px;
+  background: var(--bg-elev); border: 1px solid var(--border-soft);
+  color: var(--text-dim); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0; font-family: inherit;
+}
+.search-toggle:active { color: var(--text); }
+.search-toggle svg { width: 16px; height: 16px; }
+
+.chips {
+  display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none;
+  flex: 1; min-width: 0;
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent);
+          mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent);
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0; padding: 7px 13px; border-radius: 100px;
+  border: 1px solid var(--border-soft); background: var(--bg-elev);
+  color: var(--text-dim); font-size: 13px; font-weight: 500;
+  cursor: pointer; font-family: inherit;
+  display: inline-flex; align-items: center; gap: 4px; line-height: 1.2;
+  transition: all .15s ease;
+}
+.chip.active {
+  background: var(--primary); color: white; border-color: var(--primary);
+  box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.search-expand { display: none; margin: 0 16px 8px; position: relative; }
+.search-expand.open { display: block; animation: slideDown .2s ease; }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.search-expand input {
+  width: 100%; background: var(--bg-elev);
+  border: 1px solid var(--primary); border-radius: 12px;
+  padding: 10px 36px 10px 38px; color: var(--text);
+  font-size: 14px; outline: none; font-family: inherit;
+}
+.search-expand .search-icn {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; color: var(--text-mute); pointer-events: none;
+}
+.search-expand .close-search {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  width: 24px; height: 24px; border-radius: 50%;
+  background: transparent; border: none; color: var(--text-mute);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.search-expand .close-search svg { width: 14px; height: 14px; }
+
+/* ============ MASONRY ============ */
+.masonry { columns: 2; column-gap: 8px; padding: 0 16px; }
+.trend-card {
+  break-inside: avoid; margin-bottom: 8px;
+  border-radius: 16px; overflow: hidden; position: relative;
+  cursor: pointer; background: var(--bg-elev);
+  border: 1px solid var(--border-soft);
+  transition: transform .15s ease, border-color .15s ease;
+}
+.trend-card:active { transform: scale(0.98); border-color: var(--primary); }
+.trend-thumb { position: relative; width: 100%; overflow: hidden; }
+.ar-tall { aspect-ratio: 3/5; }
+.ar-med { aspect-ratio: 3/4; }
+.ar-sq { aspect-ratio: 1/1; }
+.ar-short { aspect-ratio: 4/3.4; }
+.th-1 { background: linear-gradient(135deg, #2a1a4a 0%, #6a3aaa 40%, #ff3e9a 100%); }
+.th-2 { background: linear-gradient(180deg, #ff8a5a 0%, #c84a8a 50%, #2a1a4a 100%); }
+.th-3 { background: linear-gradient(135deg, #6a3aff 0%, #c83aff 50%, #ff3a8a 100%); }
+.th-4 { background: linear-gradient(135deg, #1a2a4a 0%, #3a5aaa 50%, #6a8aff 100%); }
+.th-5 { background: linear-gradient(180deg, #1a1a2a 0%, #3a3a5a 60%, #5a5a7a 100%); }
+.th-6 { background: linear-gradient(135deg, #2a0a1a 0%, #aa1a3a 40%, #ff3a6a 100%); }
+.th-7 { background: linear-gradient(180deg, #0a1a3a 0%, #3a3a7a 50%, #aa3aff 100%); }
+.th-8 { background: linear-gradient(135deg, #2a1a3a 0%, #5a3a8a 50%, #ff8acc 100%); }
+.trend-thumb::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 0%, transparent 45%, rgba(0,0,0,0.75) 100%);
+  pointer-events: none;
+}
+.card-badges {
+  position: absolute; top: 10px; left: 10px; right: 10px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  z-index: 2; gap: 6px; pointer-events: none;
+}
+.b {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 9px; border-radius: 100px;
+  font-size: 11px; font-weight: 600;
+  backdrop-filter: blur(10px);
+  background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.08);
+  color: white; letter-spacing: 0.01em;
+}
+.b.hot { background: linear-gradient(135deg, #FF6B3D, #FF3D9A); border-color: transparent; }
+.b.new { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.45); color: #34D399; }
+.b.new::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #34D399; box-shadow: 0 0 6px #34D399; }
+.b svg { width: 11px; height: 11px; }
+.card-overlay { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2; }
+.card-title {
+  font-size: 15px; font-weight: 700; line-height: 1.2;
+  letter-spacing: -0.01em; color: white; margin: 0 0 4px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+.card-meta {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; color: rgba(255,255,255,0.85); font-weight: 500;
+}
+.card-meta svg { width: 11px; height: 11px; }
+.feed-footer { padding: 16px 20px 8px; text-align: center; color: var(--text-mute); font-size: 12px; }
+
+/* ============ BOTTOM NAV ============ */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  background: var(--bg-nav); border-top: 1px solid var(--border-soft);
+  padding: 10px 8px calc(10px + var(--safe-bottom));
+  display: grid; grid-template-columns: 1fr 1fr 1.2fr 1fr 1fr;
+  gap: 4px; z-index: 50;
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; background: transparent; border: none; color: var(--text-mute);
+  font-family: inherit; font-size: 11px; font-weight: 500;
+  cursor: pointer; padding: 6px 4px; border-radius: 12px;
+  transition: color .15s ease;
+}
+.nav-item svg { width: 22px; height: 22px; }
+.nav-item.active { color: var(--lilac); }
+.nav-item.center .fab {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #8B6BFF, #5A3FE0);
+  display: flex; align-items: center; justify-content: center;
+  margin-top: -22px; margin-bottom: 4px;
+  box-shadow: 0 6px 20px var(--primary-glow), 0 0 0 4px var(--bg-nav);
+}
+.nav-item.center .fab svg { width: 24px; height: 24px; color: white; }
+.nav-item.center { color: var(--text); font-weight: 600; }
+
+/* ============ WIZARD TOPBAR (used on detail + step 1/2/3 + result) ============ */
+.wiz-topbar {
+  padding: calc(8px + var(--safe-top)) 14px 6px;
+  display: flex; align-items: center; gap: 10px;
+}
+.wiz-topbar .step-center {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px;
+}
+.wiz-topbar .step-label {
+  font-size: 14px; font-weight: 500; color: var(--text-dim); line-height: 1;
+}
+.wiz-topbar .progress {
+  display: flex; gap: 6px; width: 60%; max-width: 200px;
+}
+.wiz-topbar .pbar {
+  flex: 1; height: 3px; border-radius: 2px;
+  background: var(--bg-elev-2); overflow: hidden;
+}
+.wiz-topbar .pbar.filled {
+  background: var(--primary); box-shadow: 0 0 6px var(--primary-glow);
+}
+
+/* ============ DETAIL SCREEN ============ */
+.detail-hero {
+  margin: 4px 16px 14px; aspect-ratio: 16/9;
+  border-radius: 18px; overflow: hidden; position: relative;
+  background: linear-gradient(135deg, #2a1a5a 0%, #6a3aff 40%, #ff3aaa 100%);
+}
+.detail-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 30% 50%, rgba(124, 92, 255, 0.4), transparent 50%),
+    radial-gradient(circle at 70% 30%, rgba(255, 60, 170, 0.5), transparent 50%);
+}
+.detail-hero .play {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 60px; height: 60px; border-radius: 50%;
+  background: rgba(0,0,0,0.4); backdrop-filter: blur(10px);
+  border: 2px solid rgba(255,255,255,0.95);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.detail-hero .play:active { transform: translate(-50%, -50%) scale(0.92); }
+.detail-hero .play svg { width: 22px; height: 22px; margin-left: 3px; color: white; }
+
+.detail-info { padding: 0 18px 10px; }
+.detail-info h1 {
+  font-size: 22px; font-weight: 700; margin: 0 0 4px;
+  letter-spacing: -0.02em; line-height: 1.15;
+}
+.detail-info .desc {
+  color: var(--text-dim); font-size: 13px; margin: 0 0 8px; line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.type-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 11px; border-radius: 100px;
+  background: var(--primary-soft); color: var(--lilac);
+  font-size: 12px; font-weight: 500;
+}
+.type-tag svg { width: 12px; height: 12px; }
+
+.examples-label {
+  padding: 8px 18px 8px;
+  font-size: 14px; font-weight: 600; color: var(--text);
+}
+.examples-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 6px; padding: 0 16px;
+}
+.examples-grid .ex {
+  aspect-ratio: 1/1; border-radius: 10px;
+  overflow: hidden; position: relative;
+}
+.ex-1 { background: linear-gradient(135deg, #1a1a3a, #6a3aff, #ff3a8a); }
+.ex-2 { background: linear-gradient(135deg, #2a1a4a, #aa3aff, #ff5aaa); }
+.ex-3 { background: linear-gradient(135deg, #1a2a4a, #6a3aff, #c83aff); }
+.ex-4 { background: linear-gradient(135deg, #2a0a1a, #aa1a5a, #ff3a8a); }
+.ex-5 { background: linear-gradient(135deg, #1a1a3a, #4a3a8a, #aa5aff); }
+.ex-6 { background: linear-gradient(135deg, #0a0a2a, #3a1a6a, #6a3aff); }
+
+/* ============ STEP 1 — UPLOAD ============ */
+.wiz-title {
+  padding: 2px 18px 12px;
+}
+.wiz-title h1 {
+  font-size: 24px; font-weight: 700; margin: 0 0 4px;
+  letter-spacing: -0.02em; line-height: 1.15;
+}
+.wiz-title .sub {
+  color: var(--text-dim); font-size: 13px; margin: 0; line-height: 1.4;
+}
+.wiz-title .sub .accent { color: var(--lilac); font-weight: 500; }
+
+.upload-zone {
+  margin: 0 16px 10px;
+  border: 1.5px dashed var(--primary); border-radius: 16px;
+  padding: 22px 18px; text-align: center;
+  background: rgba(124, 92, 255, 0.05);
+  cursor: pointer;
+}
+.upload-zone:active { background: rgba(124, 92, 255, 0.12); }
+.upload-zone .uz-icon {
+  width: 44px; height: 44px; margin: 0 auto 10px;
+  border-radius: 12px; background: var(--primary-soft-2);
+  color: var(--primary); display: flex; align-items: center; justify-content: center;
+}
+.upload-zone .uz-icon svg { width: 22px; height: 22px; }
+.upload-zone .uz-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+.upload-zone .uz-hint { font-size: 12px; color: var(--text-dim); line-height: 1.3; }
+.upload-zone .uz-formats {
+  display: inline-block; margin-top: 4px; font-size: 10px;
+  color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.05em;
+}
+
+.upload-zone.filled {
+  padding: 12px 14px;
+  border-style: solid; border-color: var(--primary);
+  background: var(--bg-elev);
+  display: flex; align-items: center; gap: 12px; text-align: left;
+}
+.upload-zone.filled .filled-thumb {
+  width: 48px; height: 48px; border-radius: 10px;
+  background: linear-gradient(135deg, #3a3a4a 0%, #5a5a6a 50%, #2a2a3a 100%);
+  position: relative; overflow: hidden; flex-shrink: 0;
+}
+.upload-zone.filled .filled-thumb::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 35%, rgba(180,180,200,0.4), transparent 50%);
+}
+.upload-zone.filled .filled-info { flex: 1; min-width: 0; }
+.upload-zone.filled .filled-info strong {
+  display: block; font-size: 14px; font-weight: 600; margin-bottom: 2px;
+}
+.upload-zone.filled .filled-checks {
+  display: flex; flex-wrap: wrap; gap: 3px 8px; color: var(--success); font-size: 10px;
+}
+.upload-zone.filled .filled-checks span { display: inline-flex; align-items: center; gap: 3px; }
+.upload-zone.filled .filled-checks svg { width: 9px; height: 9px; }
+.upload-zone.filled .filled-remove {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--bg-elev-2); border: none; color: var(--text-dim);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0;
+}
+.upload-zone.filled .filled-remove svg { width: 14px; height: 14px; }
+
+.req-chips {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 0 16px 12px;
+}
+.req-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; background: var(--bg-elev);
+  border: 1px solid var(--border-soft); border-radius: 100px;
+  font-size: 11px; color: var(--text-dim);
+}
+.req-chip svg { width: 11px; height: 11px; color: var(--primary); }
+
+/* ============ COST CARD (used in step1, step2) ============ */
+.cost-card {
+  margin: 0 16px 10px;
+  background: var(--bg-elev); border: 1px solid var(--border-soft);
+  border-radius: 14px; padding: 12px 14px;
+}
+.cost-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.cost-block .label { font-size: 11px; color: var(--text-dim); margin-bottom: 2px; }
+.cost-block .value {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 18px; font-weight: 700; letter-spacing: -0.01em; line-height: 1;
+}
+.cost-block .value .gem { width: 18px; height: 18px; }
+.warn-line {
+  margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 12px; color: var(--warn); font-weight: 500;
+}
+.warn-line svg.warn-ic { width: 14px; height: 14px; }
+.warn-line .gem { width: 12px; height: 12px; }
+
+/* ============ STEP 2 — REVIEW ============ */
+.review-card {
+  margin: 0 16px 10px; padding: 12px;
+  background: var(--bg-elev); border: 1px solid var(--border-soft);
+  border-radius: 14px;
+}
+.review-card .lbl {
+  font-size: 11px; color: var(--text-dim); margin-bottom: 8px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.review-row { display: flex; gap: 12px; align-items: center; }
+.review-thumb {
+  width: 56px; height: 56px; border-radius: 10px;
+  flex-shrink: 0; overflow: hidden;
+}
+.review-thumb.trend { background: linear-gradient(135deg, #2a1a5a, #6a3aff, #ff3a8a); }
+.review-thumb.photo {
+  background: linear-gradient(135deg, #3a3a4a 0%, #5a5a6a 50%, #2a2a3a 100%);
+  position: relative;
+}
+.review-thumb.photo::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 35%, rgba(180,180,200,0.4), transparent 50%);
+}
+.review-meta { flex: 1; min-width: 0; }
+.review-meta strong {
+  display: block; font-size: 14px; font-weight: 600; margin-bottom: 3px;
+}
+.review-meta .row-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 100px;
+  background: var(--primary-soft); color: var(--lilac);
+  font-size: 10px; font-weight: 500; margin-bottom: 3px;
+}
+.review-meta .row-tag svg { width: 9px; height: 9px; }
+.review-meta .row-desc {
+  font-size: 11px; color: var(--text-dim); margin: 0; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.review-checks {
+  display: flex; flex-wrap: wrap; gap: 3px 10px;
+  color: var(--success); font-size: 11px;
+}
+.review-checks span { display: inline-flex; align-items: center; gap: 3px; }
+.review-checks svg { width: 11px; height: 11px; }
+
+.gen-params {
+  margin: 0 16px 10px; padding: 12px;
+  background: var(--bg-elev); border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+}
+.gen-param .pt {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--text-dim); margin-bottom: 4px;
+}
+.gen-param .pt svg { width: 13px; height: 13px; color: var(--primary); }
+.gen-param .pv { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+.gen-param .ph { font-size: 10px; color: var(--text-mute); margin-top: 1px; }
+
+/* ============ STEP 3 — GENERATION LAUNCHED ============ */
+.success-vis {
+  width: 110px; height: 110px;
+  margin: 8px auto 14px;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.success-vis .ring {
+  position: absolute; inset: 0;
+  border: 1.5px solid rgba(124, 92, 255, 0.3); border-radius: 50%;
+  animation: spin 8s linear infinite;
+}
+.success-vis .ring::before {
+  content: ''; position: absolute;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--primary); box-shadow: 0 0 12px var(--primary);
+  top: -4px; left: 50%;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.success-vis .core {
+  width: 82px; height: 82px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #9b7dff, #6b4fff 60%, #4a35cc);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 50px rgba(124, 92, 255, 0.5), inset 0 -8px 24px rgba(0,0,0,0.3);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 50px rgba(124, 92, 255, 0.5), inset 0 -8px 24px rgba(0,0,0,0.3); }
+  50% { box-shadow: 0 0 80px rgba(124, 92, 255, 0.7), inset 0 -8px 24px rgba(0,0,0,0.3); }
+}
+.success-vis .core svg { width: 38px; height: 38px; color: white; stroke-width: 3; }
+
+.success-text { padding: 0 18px 12px; text-align: center; }
+.success-text h1 {
+  font-size: 22px; font-weight: 700; margin: 0 0 4px;
+  letter-spacing: -0.02em;
+}
+.success-text .sub {
+  color: var(--text-dim); font-size: 13px; margin: 0; line-height: 1.4;
+}
+.success-text .sub .accent { color: var(--lilac); font-weight: 500; }
+
+.gen-info-card {
+  margin: 0 16px 10px; padding: 12px 14px;
+  background: var(--bg-elev); border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  display: flex; gap: 12px; align-items: center;
+}
+.gen-info-card .ic {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--primary-soft); color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.gen-info-card .ic svg { width: 18px; height: 18px; }
+.gen-info-card .tx strong { display: block; font-size: 14px; font-weight: 600; }
+.gen-info-card .tx small { display: block; font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+.notice-banner {
+  margin: 0 16px 10px; padding: 10px 12px;
+  background: var(--primary-soft); border: 1px solid var(--primary-soft-2);
+  border-radius: 12px;
+  display: flex; gap: 10px; align-items: center;
+  font-size: 12px; line-height: 1.35;
+}
+.notice-banner svg { width: 18px; height: 18px; color: var(--primary); flex-shrink: 0; }
+
+/* ============ RESULT SCREEN ============ */
+#screen-result.screen-fit { background: #000; }
+.result-wrap {
+  position: relative; flex: 1; min-height: 0;
+  margin: 0 0;
+  overflow: hidden;
+}
+.result-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(124, 92, 255, 0.5), transparent 55%),
+    radial-gradient(circle at 70% 65%, rgba(255, 60, 170, 0.5), transparent 55%),
+    linear-gradient(135deg, #1a0a3a 0%, #4a1a8a 50%, #8a1a5a 100%);
+}
+.result-top {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 3;
+  padding: calc(10px + var(--safe-top)) 14px 12px;
+  display: flex; align-items: center; gap: 10px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.5), transparent);
+}
+.result-title-mini {
+  flex: 1; font-size: 14px; font-weight: 600; color: white;
+  text-align: center; text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+}
+.result-top .icon-btn {
+  background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15);
+  color: white; backdrop-filter: blur(10px);
+}
+.result-bottom {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 3;
+  padding: 12px 14px calc(14px + var(--safe-bottom));
+  background: linear-gradient(0deg, rgba(0,0,0,0.7), transparent);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.result-meta {
+  text-align: center; color: white;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+}
+.result-meta h2 {
+  font-size: 22px; font-weight: 700; margin: 0 0 4px;
+  letter-spacing: -0.02em;
+}
+.result-meta p { font-size: 12px; margin: 0; opacity: 0.9; }
+.result-actions {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+}
+.result-action {
+  background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.15);
+  color: white; border-radius: 12px; padding: 10px 8px;
+  font-family: inherit; font-size: 12px; font-weight: 600;
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  backdrop-filter: blur(10px);
+}
+.result-action:active { background: rgba(0,0,0,0.6); }
+.result-action svg { width: 18px; height: 18px; }
+.result-bottom .btn-primary { margin-top: 4px; }
+
+.result-bg .play-overlay {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 72px; height: 72px; border-radius: 50%;
+  background: rgba(0,0,0,0.4); backdrop-filter: blur(10px);
+  border: 2px solid rgba(255,255,255,0.95);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.result-bg .play-overlay svg { width: 28px; height: 28px; color: white; margin-left: 4px; }
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ====================== SCREEN 1: FEED ====================== -->
+  <section class="screen with-nav active" id="screen-feed">
+    <header class="feed-header">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M13 2L4.5 14h6L11 22l8.5-12h-6L13 2z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text"><h1>ЧАППИ</h1></div>
+      </div>
+      <div class="header-right">
+        <div class="balance-pill" onclick="alert('Открыть кошелёк')">
+          <svg class="gem" viewBox="0 0 24 24" fill="none"><path d="M6 3h12l3 6-9 12L3 9l3-6z" fill="#7C5CFF" stroke="#A78BFA" stroke-width="0.5"/></svg>
+          120
+          <span class="plus">+</span>
+        </div>
+        <div class="avatar"></div>
+      </div>
+    </header>
+
+    <div class="search-expand" id="searchExpand">
+      <svg class="search-icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" placeholder="Поиск по трендам..." id="searchInput">
+      <button class="close-search" onclick="toggleSearch()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="filter-bar">
+      <button class="search-toggle" onclick="toggleSearch()" aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      </button>
+      <div class="chips">
+        <button class="chip active">🔥 Все</button>
+        <button class="chip">Видео</button>
+        <button class="chip">Фото</button>
+        <button class="chip">Популярные</button>
+        <button class="chip">Новые</button>
+        <button class="chip">Аниме</button>
+        <button class="chip">Портрет</button>
+      </div>
+    </div>
+
+    <div class="masonry">
+      <div class="trend-card" onclick="show('detail')">
+        <div class="trend-thumb ar-tall th-1">
+          <div class="card-badges">
+            <span class="b"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 10 сек</span>
+            <span class="b hot">🔥 Хит</span>
+          </div>
+          <div class="card-overlay"><p class="card-title">КИБЕРПАНК В ГОРОДЕ</p><span class="card-meta">Видео из фото</span></div>
+        </div>
+      </div>
+      <div class="trend-card" onclick="show('detail')">
+        <div class="trend-thumb ar-short th-2">
+          <div class="card-badges">
+            <span class="b">Фото</span>
+            <span class="b new">Новое</span>
+          </div>
+          <div class="card-overlay"><p class="card-title">АНИМЕ В РЕАЛЬНОСТИ</p><span class="card-meta">Фото эффект</span></div>
+        </div>
+      </div>
+      <div class="trend-card" onclick="show('detail')">
+        <div class="trend-thumb ar-med th-3">
+          <div class="card-badges"><span class="b"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 5 сек</span></div>
+          <div class="card-overlay"><p class="card-title">CYBERPUNK CITY</p><span class="card-meta">Видео из фото</span></div>
+        </div>
+      </div>
+      <div class="trend-card" onclick="show('detail')">
+        <div class="trend-thumb ar-tall th-4">
+          <div class="card-badges"><span class="b">Фото</span><span class="b new">Новое</span></div>
+          <div class="card-overlay"><p class="card-title">КОТИК В КОСМОСЕ</p><span class="card-meta">Фото эффект</span></div>
+        </div>
+      </div>
+      <div class="trend-card" onclick="show('detail')">
+        <div class="trend-thumb ar-sq th-5">
+          <div class="card-badges"><span class="b">Фото</span><span class="b hot">🔥 Хит</span></div>
+          <div class="card-overlay"><p class="card-title">ГОТИЧЕСКИЙ ОБРАЗ</p><span class="card-meta">Фото эффект</span></div>
+        </div>
+      </div>
+      <div class="trend-card" onclick="show('detail')">
+        <div class="trend-thumb ar-med th-6">
+          <div class="card-badges"><span class="b"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 15 сек</span><span class="b new">Новое</span></div>
+          <div class="card-overlay"><p class="card-title">БУДУЩЕЕ УЖЕ ЗДЕСЬ</p><span class="card-meta">Видео из фото</span></div>
+        </div>
+      </div>
+      <div class="trend-card" onclick="show('detail')">
+        <div class="trend-thumb ar-tall th-7">
+          <div class="card-badges"><span class="b"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 10 сек</span><span class="b hot">🔥 Хит</span></div>
+          <div class="card-overlay"><p class="card-title">ТЫ — ГЕРОЙ ФИЛЬМА</p><span class="card-meta">Видео из фото</span></div>
+        </div>
+      </div>
+      <div class="trend-card" onclick="show('detail')">
+        <div class="trend-thumb ar-short th-8">
+          <div class="card-badges"><span class="b"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 5 сек</span></div>
+          <div class="card-overlay"><p class="card-title">3D ДВОЙНИК PIXAR</p><span class="card-meta">Видео из фото</span></div>
+        </div>
+      </div>
+      <div class="trend-card" onclick="show('detail')">
+        <div class="trend-thumb ar-med th-1">
+          <div class="card-badges"><span class="b"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 10 сек</span></div>
+          <div class="card-overlay"><p class="card-title">НЕМНОГО ВЕТРЕНО</p><span class="card-meta">Видео из фото</span></div>
+        </div>
+      </div>
+      <div class="trend-card" onclick="show('detail')">
+        <div class="trend-thumb ar-tall th-3">
+          <div class="card-badges"><span class="b"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 15 сек</span><span class="b new">Новое</span></div>
+          <div class="card-overlay"><p class="card-title">КЛУБНИКА</p><span class="card-meta">Видео из фото</span></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="feed-footer">✨ Новые тренды добавляются каждый день</p>
+  </section>
+
+
+  <!-- ====================== SCREEN 2: DETAIL ====================== -->
+  <section class="screen screen-fit" id="screen-detail">
+    <div class="wiz-topbar">
+      <button class="icon-btn" onclick="show('feed')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="step-center"></div>
+      <button class="icon-btn" onclick="alert('Поделиться')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      </button>
+    </div>
+
+    <div class="detail-hero">
+      <button class="play">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </div>
+
+    <div class="detail-info">
+      <h1>Киберпанк в городе</h1>
+      <p class="desc">Преврати своё фото в атмосферное видео в стиле киберпанк.</p>
+      <span class="type-tag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M17 10l4-2v8l-4-2z"/></svg>
+        Видео из фото
+      </span>
+    </div>
+
+    <p class="examples-label">Примеры результата</p>
+    <div class="examples-grid">
+      <div class="ex ex-1"></div>
+      <div class="ex ex-2"></div>
+      <div class="ex ex-3"></div>
+      <div class="ex ex-4"></div>
+      <div class="ex ex-5"></div>
+      <div class="ex ex-6"></div>
+    </div>
+
+    <div class="flex-fill"></div>
+
+    <div class="cta-dock">
+      <button class="btn btn-primary" onclick="show('step1')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+        Повторить тренд
+      </button>
+    </div>
+  </section>
+
+
+  <!-- ====================== SCREEN 3: STEP 1 — UPLOAD ====================== -->
+  <section class="screen screen-fit" id="screen-step1">
+    <div class="wiz-topbar">
+      <button class="icon-btn" onclick="show('detail')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="step-center">
+        <div class="step-label">Шаг 1 из 3</div>
+        <div class="progress">
+          <div class="pbar filled"></div>
+          <div class="pbar"></div>
+          <div class="pbar"></div>
+        </div>
+      </div>
+      <div class="icon-btn" style="visibility:hidden"></div>
+    </div>
+
+    <div class="wiz-title">
+      <h1>Загрузите фото</h1>
+      <p class="sub">Мы создадим видео в стиле <span class="accent">«Киберпанк в городе»</span></p>
+    </div>
+
+    <div class="upload-zone" id="uploadZone" onclick="toggleUpload()">
+      <div class="uz-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <div class="uz-title">Нажмите для загрузки</div>
+      <div class="uz-hint">или перетащите файл сюда</div>
+      <div class="uz-formats">JPG · PNG · до 10 МБ</div>
+    </div>
+
+    <div class="req-chips">
+      <span class="req-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 012-2h2M21 7V5a2 2 0 00-2-2h-2M3 17v2a2 2 0 002 2h2M21 17v2a2 2 0 01-2 2h-2"/><circle cx="12" cy="12" r="3"/></svg>
+        Лицо хорошо видно
+      </span>
+      <span class="req-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+        Хорошее освещение
+      </span>
+      <span class="req-chip">Без размытия</span>
+      <span class="req-chip">JPG · PNG</span>
+    </div>
+
+    <div class="cost-card">
+      <div class="cost-row">
+        <div class="cost-block">
+          <div class="label">Стоимость тренда</div>
+          <div class="value">15
+            <svg class="gem" viewBox="0 0 24 24" fill="none"><path d="M6 3h12l3 6-9 12L3 9l3-6z" fill="#7C5CFF" stroke="#A78BFA" stroke-width="0.5"/></svg>
+          </div>
+        </div>
+        <div class="cost-block" style="text-align:right">
+          <div class="label">Ваш баланс</div>
+          <div class="value">8
+            <svg class="gem" viewBox="0 0 24 24" fill="none"><path d="M6 3h12l3 6-9 12L3 9l3-6z" fill="#7C5CFF" stroke="#A78BFA" stroke-width="0.5"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="warn-line">
+        <svg class="warn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        Не хватает 7
+        <svg class="gem" viewBox="0 0 24 24" fill="none"><path d="M6 3h12l3 6-9 12L3 9l3-6z" fill="#F59E0B"/></svg>
+        для создания
+      </div>
+    </div>
+
+    <div class="flex-fill"></div>
+
+    <div class="cta-dock">
+      <button class="btn btn-primary" onclick="show('step2')">
+        Далее
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </section>
+
+
+  <!-- ====================== SCREEN 4: STEP 2 — REVIEW ====================== -->
+  <section class="screen screen-fit" id="screen-step2">
+    <div class="wiz-topbar">
+      <button class="icon-btn" onclick="show('step1')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="step-center">
+        <div class="step-label">Шаг 2 из 3</div>
+        <div class="progress">
+          <div class="pbar filled"></div>
+          <div class="pbar filled"></div>
+          <div class="pbar"></div>
+        </div>
+      </div>
+      <div class="icon-btn" style="visibility:hidden"></div>
+    </div>
+
+    <div class="wiz-title">
+      <h1>Проверьте перед созданием</h1>
+      <p class="sub">Убедитесь, что все данные верны</p>
+    </div>
+
+    <div class="review-card">
+      <div class="lbl">Выбранный тренд</div>
+      <div class="review-row">
+        <div class="review-thumb trend"></div>
+        <div class="review-meta">
+          <strong>Киберпанк в городе</strong>
+          <span class="row-tag">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M17 10l4-2v8l-4-2z"/></svg>
+            Видео из фото
+          </span>
+          <p class="row-desc">Атмосферное видео в стиле киберпанк</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="review-card">
+      <div class="lbl">Ваше фото</div>
+      <div class="review-row">
+        <div class="review-thumb photo"></div>
+        <div class="review-meta">
+          <div class="review-checks">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Лицо</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Свет</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Резкость</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> JPG</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gen-params">
+      <div class="gen-param">
+        <div class="pt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Время
+        </div>
+        <div class="pv">1–3 мин</div>
+        <div class="ph">Ориентировочно</div>
+      </div>
+      <div class="gen-param">
+        <div class="pt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M17 10l4-2v8l-4-2z"/></svg>
+          Формат
+        </div>
+        <div class="pv">Видео</div>
+        <div class="ph">MP4</div>
+      </div>
+      <div class="gen-param">
+        <div class="pt">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="currentColor"/></svg>
+          Качество
+        </div>
+        <div class="pv">Высокое</div>
+        <div class="ph">1080p</div>
+      </div>
+    </div>
+
+    <div class="cost-card">
+      <div class="cost-row">
+        <div class="cost-block">
+          <div class="label">Стоимость создания</div>
+          <div class="value">15
+            <svg class="gem" viewBox="0 0 24 24" fill="none"><path d="M6 3h12l3 6-9 12L3 9l3-6z" fill="#7C5CFF" stroke="#A78BFA" stroke-width="0.5"/></svg>
+          </div>
+        </div>
+        <div class="cost-block" style="text-align:right">
+          <div class="label">Ваш баланс</div>
+          <div class="value">8
+            <svg class="gem" viewBox="0 0 24 24" fill="none"><path d="M6 3h12l3 6-9 12L3 9l3-6z" fill="#7C5CFF" stroke="#A78BFA" stroke-width="0.5"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="warn-line">
+        <svg class="warn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        Не хватает 7
+        <svg class="gem" viewBox="0 0 24 24" fill="none"><path d="M6 3h12l3 6-9 12L3 9l3-6z" fill="#F59E0B"/></svg>
+      </div>
+    </div>
+
+    <div class="flex-fill"></div>
+
+    <div class="cta-dock">
+      <button class="btn btn-primary" onclick="show('step3')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+        Создать за 15
+        <svg class="gem" viewBox="0 0 24 24" fill="none"><path d="M6 3h12l3 6-9 12L3 9l3-6z" fill="white"/></svg>
+      </button>
+    </div>
+  </section>
+
+
+  <!-- ====================== SCREEN 5: STEP 3 — GENERATION LAUNCHED ====================== -->
+  <section class="screen screen-fit" id="screen-step3">
+    <div class="wiz-topbar">
+      <div class="icon-btn" style="visibility:hidden"></div>
+      <div class="step-center">
+        <div class="step-label">Шаг 3 из 3</div>
+        <div class="progress">
+          <div class="pbar filled"></div>
+          <div class="pbar filled"></div>
+          <div class="pbar filled"></div>
+        </div>
+      </div>
+      <div class="icon-btn" style="visibility:hidden"></div>
+    </div>
+
+    <div class="flex-fill"></div>
+
+    <div class="success-vis">
+      <div class="ring"></div>
+      <div class="core">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="success-text">
+      <h1>Генерация запущена!</h1>
+      <p class="sub">Мы создаём ваш результат<br>в стиле <span class="accent">«Киберпанк в городе»</span></p>
+    </div>
+
+    <div class="gen-info-card">
+      <div class="ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="tx">
+        <strong>1–3 минуты</strong>
+        <small>Ориентировочное время</small>
+      </div>
+    </div>
+
+    <div class="notice-banner">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2l1.8 5.7L19.5 9l-5.7 1.8L12 16.5l-1.8-5.7L4.5 9l5.7-1.3z"/>
+      </svg>
+      <span>Можете закрыть приложение — пришлём уведомление, когда видео будет готово.</span>
+    </div>
+
+    <div class="flex-fill"></div>
+
+    <div class="cta-dock">
+      <div class="stack">
+        <button class="btn btn-primary" onclick="show('result')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
+          Посмотреть результат
+        </button>
+        <button class="btn btn-ghost" onclick="show('feed')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          К другим трендам
+        </button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ====================== SCREEN 6: RESULT (fullscreen) ====================== -->
+  <section class="screen screen-fit" id="screen-result">
+    <div class="result-wrap">
+      <div class="result-bg">
+        <button class="play-overlay">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+
+      <div class="result-top">
+        <button class="icon-btn" onclick="show('feed')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="result-title-mini">Киберпанк в городе</div>
+        <button class="icon-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>
+        </button>
+      </div>
+
+      <div class="result-bottom">
+        <div class="result-meta">
+          <h2>Готово!</h2>
+          <p>10 сек · Видео · 1080p</p>
+        </div>
+
+        <div class="result-actions">
+          <button class="result-action">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Скачать
+          </button>
+          <button class="result-action">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
+            В Telegram
+          </button>
+          <button class="result-action">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Поделиться
+          </button>
+        </div>
+
+        <button class="btn btn-primary" onclick="show('feed')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+          Создать ещё
+        </button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ====================== BOTTOM NAV (only on feed) ====================== -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item" onclick="navTo('feed', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Идеи</span>
+    </button>
+    <button class="nav-item active" onclick="navTo('feed', this)">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 14h6L11 22l8.5-12h-6L13 2z"/></svg>
+      <span>Тренды</span>
+    </button>
+    <button class="nav-item center" onclick="alert('Открыть мастер создания')">
+      <div class="fab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></div>
+      <span>Создать</span>
+    </button>
+    <button class="nav-item" onclick="alert('История')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>История</span>
+    </button>
+    <button class="nav-item" onclick="alert('Профиль')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Профиль</span>
+    </button>
+  </nav>
+
+</div>
+
+<script>
+const bottomNav = document.getElementById('bottomNav');
+
+function show(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + name);
+  target.classList.add('active');
+  // Bottom nav only on feed
+  bottomNav.style.display = target.classList.contains('with-nav') ? 'grid' : 'none';
+  window.scrollTo(0, 0);
+}
+
+function navTo(name, el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el && !el.classList.contains('center')) el.classList.add('active');
+  show(name);
+}
+
+// Chip filter
+document.querySelectorAll('.chip').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+  });
+});
+
+// Expandable search
+function toggleSearch() {
+  const el = document.getElementById('searchExpand');
+  const isOpen = el.classList.toggle('open');
+  if (isOpen) setTimeout(() => document.getElementById('searchInput').focus(), 50);
+  else document.getElementById('searchInput').value = '';
+}
+
+// Upload toggle on Step 1
+let uploaded = false;
+const emptyUploadHTML = `
+  <div class="uz-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+      <polyline points="17 8 12 3 7 8"/>
+      <line x1="12" y1="3" x2="12" y2="15"/>
+    </svg>
+  </div>
+  <div class="uz-title">Нажмите для загрузки</div>
+  <div class="uz-hint">или перетащите файл сюда</div>
+  <div class="uz-formats">JPG · PNG · до 10 МБ</div>
+`;
+
+function toggleUpload() {
+  const zone = document.getElementById('uploadZone');
+  if (!uploaded) {
+    zone.classList.add('filled');
+    zone.innerHTML = `
+      <div class="filled-thumb"></div>
+      <div class="filled-info">
+        <strong>photo.jpg</strong>
+        <div class="filled-checks">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Лицо</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Свет</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Резкость</span>
+        </div>
+      </div>
+      <button class="filled-remove" onclick="event.stopPropagation(); resetUpload();">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    `;
+    uploaded = true;
+  }
+}
+function resetUpload() {
+  const zone = document.getElementById('uploadZone');
+  zone.classList.remove('filled');
+  zone.innerHTML = emptyUploadHTML;
+  uploaded = false;
+}
+</script>
+
+</body>
+</html>
